@@ -1,7 +1,10 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import app from './app.js';
 import { connectDb } from './config/db.js';
 import { env } from './config/env.js';
+
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 
 async function start() {
   try {
