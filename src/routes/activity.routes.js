@@ -1,3 +1,4 @@
+import { applyViewAs } from '../middleware/viewAs.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { authenticate } from '../middleware/auth.js';
@@ -12,7 +13,7 @@ const query = z.object({
 });
 
 // GET /api/activity?limit=30
-router.get('/', authenticate, validateQuery(query), async (req, res) => {
+router.get('/', authenticate, applyViewAs, validateQuery(query), async (req, res) => {
   res.json({ activity: await listActivity(req.user, req.validQuery) });
 });
 

@@ -196,3 +196,11 @@ export async function stopSupply(loan) {
   await log(loan, 'omc', 'Supply stopped');
   return reload(loan._id);
 }
+
+export async function resumeSupply(loan) {
+  if (!loan.supplyStoppedAt || loan.supplyResumedAt) throw httpError(409, 'Supply is not stopped for this loan');
+  await Dealer.updateOne({ _id: loan.dealer._id }, { $set: { supply: 'active' } });
+  await Loan.updateOne({ _id: loan._id }, { $set: { supplyResumedAt: new Date() } });
+  await log(loan, 'omc', 'Supply resumed');
+  return reload(loan._id);
+}

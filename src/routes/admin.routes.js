@@ -59,6 +59,7 @@ const permissionsSchema = z.object({
   permissions: z.record(z.string(), z.boolean()),
 });
 
+router.get('/view-options', async (req, res) => res.json(await admin.viewOptions()));
 router.get('/staff', async (req, res) => res.json({ staff: await staff.listStaff() }));
 router.post('/staff', validate(createStaffSchema), async (req, res) => res.status(201).json({ user: await staff.createStaff(req.body) }));
 router.patch('/staff/:id', validate(updateStaffSchema), async (req, res) =>

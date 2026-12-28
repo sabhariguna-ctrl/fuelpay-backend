@@ -1,3 +1,4 @@
+import { applyViewAs } from '../middleware/viewAs.js';
 import { Router } from 'express';
 import Loan from '../models/Loan.js';
 import { authenticate } from '../middleware/auth.js';
@@ -7,7 +8,7 @@ import { comfortLetter, lettersFor, sanctionLetter } from '../utils/letters.js';
 import { loanFilterFor } from '../utils/visibility.js';
 
 const router = Router();
-router.use(authenticate);
+router.use(authenticate, applyViewAs);
 
 // GET /api/letters   (the Letters tab)
 router.get('/', async (req, res) => {

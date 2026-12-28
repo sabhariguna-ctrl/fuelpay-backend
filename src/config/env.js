@@ -65,7 +65,7 @@ export const env = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
-  trustProxy: Number(process.env.TRUST_PROXY) || 0,
+  trustProxy: Number(process.env.TRUST_PROXY ?? (process.env.RENDER ? 1 : 0)) || 0,
 };
 
 if (env.otpMode === 'firebase' && !env.firebase.projectId) {

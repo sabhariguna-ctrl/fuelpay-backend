@@ -1,3 +1,4 @@
+import User from '../models/User.js';
 import Dealer from '../models/Dealer.js';
 import Lender from '../models/Lender.js';
 import Loan from '../models/Loan.js';
@@ -255,4 +256,39 @@ export async function stopSupplyList() {
     .populate('dealer')
     .populate('lender');
   return loans.map((l) => ({ ...loanJson(l), state: l.dealer.supply === 'stopped' ? 'stopped' : 'default_raised' }));
+}
+
+// Banks and OMCs the admin can open the dashboard as ("View as"), with the loans waiting for each.
+export async function viewOptions() {
+  const lenders = await Lender.find({ active: true }).sort('code');
+  const staff = await User.find({ role: { $in: ['bank', 'omc'] }, active: true }).select('name role lender omc');
+
+  const banks = await Promise.all(
+    lenders.map(async (l) => ({
+      key: `bank:${l.code}`,
+      id: l.code,
+      name: l.name,
+      type: l.type,
+      pending: await Loan.countDocuments({ lender: l._id, done: { $in: [1, 4] } }),
+      total: await Loan.countDocuments({ lender: l._id }),
+      staff: staff.filter((s) => s.role === 'bank' && String(s.lender) === String(l._id)).map((s) => s.name),
+    }))
+  );
+
+  const omcs = await Promise.all(
+    OMCS.map(async (code) => {
+      const ids = await Dealer.find({ omc: code }).distinct('_id');
+      return {
+        key: `omc:${code}`,
+        id: code,
+        name: code,
+        pending: await Loan.countDocuments({ dealer: { $in: ids }, done: 2 }),
+        total: await Loan.countDocuments({ dealer: { $in: ids } }),
+        dealers: ids.length,
+        staff: staff.filter((s) => s.role === 'omc' && s.omc === code).map((s) => s.name),
+      };
+    })
+  );
+
+  return { banks, omcs };
 }

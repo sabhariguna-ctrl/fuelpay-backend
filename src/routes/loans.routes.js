@@ -1,3 +1,4 @@
+import { applyViewAs } from '../middleware/viewAs.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import Dealer from '../models/Dealer.js';
@@ -12,7 +13,7 @@ import * as svc from '../services/loan.service.js';
 import { loanJson } from '../utils/serializers.js';
 
 const router = Router();
-router.use(authenticate);
+router.use(authenticate, applyViewAs);
 
 const days = z.coerce.number().refine((d) => CREDIT_DAYS.includes(d), `Credit period must be ${CREDIT_DAYS.join(', ')} days`);
 const amount = z.coerce.number().int('Enter a whole rupee amount').min(MIN_LOAN, `Minimum amount is ₹${MIN_LOAN}`).max(1_000_000_000);
@@ -146,6 +147,10 @@ router.post('/:loanNo/default', requireRole('bank'), requirePermission('actionDe
 });
 router.post('/:loanNo/stop-supply', requireRole('omc'), requirePermission('actionStopSupply'), loadLoan, async (req, res) => {
   send(res, await svc.stopSupply(req.loan));
+});
+
+router.post('/:loanNo/resume-supply', requireRole('omc'), requirePermission('actionStopSupply'), loadLoan, async (req, res) => {
+  send(res, await svc.resumeSupply(req.loan));
 });
 
 export default router;
