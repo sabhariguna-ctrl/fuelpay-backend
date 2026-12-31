@@ -28,3 +28,10 @@ export const DOC_KEYS = [
 export const ACTOR = { dealer: 'Dealer', bank: 'Bank', omc: 'OMC officer', admin: 'Admin' };
 export const CREDIT_DAYS = [30, 60, 90];
 export const MIN_LOAN = 100000;
+const EXTRA_DOCS = {
+  Proprietorship: [['addressProof', 'Proprietor address proof']],
+  Partnership: [['deed', 'Partnership deed'], ['authority', 'Letter of authority']],
+  LLP: [['coi', 'Certificate of incorporation'], ['llpAgreement', 'LLP agreement']],
+  'Pvt Ltd': [['coi', 'Certificate of incorporation'], ['moa', 'MOA & AOA'], ['resolution', 'Board resolution']],
+};
+export const docsFor = (constitution) => [...DOC_KEYS, ...(EXTRA_DOCS[constitution] || []).map(([key, title]) => ({ key, title }))];

@@ -37,6 +37,8 @@ const dealerSchema = new Schema(
     // Register step 3
     status: { type: String, enum: ['draft', 'submitted', 'approved', 'rejected'], default: 'draft' },
     submittedAt: Date,
+    reviewNote: String,
+    reviewFinal: { type: Boolean, default: false },
     approvedAt: Date,
 
     // Set when the registration is approved

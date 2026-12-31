@@ -40,6 +40,7 @@ async function transition(loan, fromDone, set = {}, extraFilter = {}) {
 
 function assertCanBorrow(dealer) {
   if (dealer.status !== 'approved') throw httpError(409, 'Complete your registration first');
+  if (!dealer.limit?.sanctioned) throw httpError(409, 'Your limit is pending bank sanction');
   if (dealer.supply !== 'active') throw httpError(409, 'Supply is stopped for your outlet. Clear your dues first');
 }
 

@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { z } from 'zod';
 import Dealer from '../models/Dealer.js';
-import { DOC_KEYS, OMCS } from '../config/constants.js';
+import { docsFor, OMCS } from '../config/constants.js';
 import { dealerDir, sniffType, upload } from '../config/upload.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { loadDealer } from '../middleware/dealer.js';
@@ -49,11 +49,11 @@ const cleanName = (name) => {
 
 // A submitted registration cannot be edited
 const assertEditable = (d) => {
-  if (!['draft', 'rejected'].includes(d.status)) throw httpError(409, 'Registration is already submitted');
+  if (!['draft', 'rejected'].includes(d.status) || d.reviewFinal) throw httpError(409, 'Registration cannot be edited');
 };
 
 function docKey(req, res, next) {
-  if (!DOC_KEYS.some((d) => d.key === req.params.key)) throw httpError(404, 'Unknown document type');
+  if (!docsFor('').concat(docsFor('Proprietorship'), docsFor('Partnership'), docsFor('LLP'), docsFor('Pvt Ltd')).some((d) => d.key === req.params.key)) throw httpError(404, 'Unknown document type');
   next();
 }
 
@@ -144,10 +144,10 @@ router.post('/me/submit', loadDealer, async (req, res) => {
 
 // GET /api/dealers/me/verification
 router.get('/me/verification', loadDealer, (req, res) => {
-  if (!['submitted', 'approved'].includes(req.dealer.status)) {
+  if (req.dealer.status === 'draft') {
     throw httpError(409, 'Registration is not submitted yet');
   }
-  res.json({ status: req.dealer.status, ...buildVerification(req.dealer) });
+  res.json({ status: req.dealer.status, note: req.dealer.reviewNote, final: req.dealer.reviewFinal, ...buildVerification(req.dealer) });
 });
 
 export default router;
